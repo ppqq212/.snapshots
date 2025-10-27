@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>後台管理系統 - 煙鬼 SMOKE GHOST</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@200;300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js">
+    <style>
+        :root {
+            --primary-black: #1a1a1a;
+            --secondary-black: #2c2c2c;
+            --accent-gold: #d4af37;
+            --light-gold: #f4e4bc;
+            --cream: #faf9f7;
+            --soft-gray: #f5f5f5;
+            --text-gray: #666;
+            --border-gray: #e0e0e0;
+            --success-green: #27ae60;
+            --error-red: #e74c3c;
+            --warning-orange: #f39c12;
+            --info-blue: #3498db;
+            --shadow: 0 10px 40px rgba(0,0,0,0.1);
+            --shadow-hover: 0 20px 60px rgba(0,0,0,0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Serif TC', sans-serif;
+            background: var(--soft-gray);
+            color: var(--primary-black);
+            line-height: 1.6;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--primary-black);
+            color: #fff;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .sidebar-header {
+            padding: 30px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 24px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-align: center;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--accent-gold);
+            color: var(--primary-black);
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-badge {
+            background: var(--error-red);
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: auto;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: #fff;
+            padding: 20px 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-gray);
+            transition: color 0.3s ease;
+        }
+
+        .menu-toggle:hover {
+            color: var(--accent-gold);
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--primary-black);
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            padding: 10px 15px 10px 40px;
+            border: 2px solid var(--border-gray);
+            border-radius: 25px;
+            font-size: 14px;
+            width: 300px;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-gray);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .user-menu:hover {
+            background: var(--soft-gray);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-black);
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--text-gray);
+        }
+
+        /* Content Area */
+        .content-area {
+            padding: 30px;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .dashboard-card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--accent-gold);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #fff;
+        }
+
+        .card-icon.revenue {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .card-icon.orders {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .card-icon.customers {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .card-icon.profit {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .card-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary-black);
+            margin-bottom: 10px;
+        }
+
+        .card-change {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+        }
+
+        .card-change.positive {
+            color: var(--success-green);
+        }
+
+        .card-change.negative {
+            color: var(--error-red);
+        }
+
+        /* Charts */
+        .charts-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .chart-card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-black);
+        }
+
+        .chart-period {
+            display: flex;
+            gap: 10px;
+        }
+
+        .period-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border-gray);
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .period-btn.active {
+            background: var(--accent-gold);
+            color: var(--primary-black);
+            border-color: var(--accent-gold);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Data Tables */
+        .data-section {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .data-header {
+            padding: 30px;
+            border-bottom: 1px solid var(--border-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .data-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary-black);
+        }
+
+        .data-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent-gold);
+            color: var(--primary-black);
+        }
+
+        .btn-primary:hover {
+            background: var(--light-gold);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--border-gray);
+            color: var(--text-gray);
+        }
+
+        .btn-secondary:hover {
+            background: var(--text-gray);
+            color: #fff;
+        }
+
+        .btn-success {
+            background: var(--success-green);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: var(--error-red);
+            color: #fff;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .data-table th {
+            background: var(--soft-gray);
+            font-weight: 600;
+            color: var(--primary-black);
+            font-size: 14px;
+        }
+
+        .data-table td {
+            font-size: 14px;
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--soft-gray);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.processing {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-badge.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Forms */
+        .form-section {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .form-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: var(--primary-black);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--primary-black);
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border-gray);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 30px;
+            border-bottom: 1px solid var(--border-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary-black);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-gray);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-footer {
+            padding: 30px;
+            border-top: 1px solid var(--border-gray);
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-cards {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-bar {
+                padding: 15px 20px;
+            }
+
+            .content-area {
+                padding: 20px;
+            }
+
+            .search-input {
+                width: 200px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .data-actions {
+                flex-direction: column;
+            }
+        }
+
+        /* Loading States */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-gray);
+            border-top: 3px solid var(--accent-gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Hidden sections */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">煙鬼管理</div>
+        </div>
+        <div class="sidebar-nav">
+            <div class="nav-item">
+                <a href="#" class="nav-link active" onclick="showSection('dashboard')">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>儀表板</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" class="nav-link" onclick="showSection('products')">
+                    <i class="fas fa-box"></i>
+                    <span>商品管理</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" class="nav-link" onclick="showSection('orders')">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>訂單管理</span>
+                    <span class="nav-badge" id="pendingOrders">3</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" class="nav-link" onclick="showSection('customers')">
+                    <i class="fas fa-users"></i>
+                    <span>客戶管理</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" class="nav-link" onclick="showSection('analytics')">
+                    <i class="fas fa-chart-line"></i>
+                    <span>數據分析</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" class="nav-link" onclick="showSection('settings')">
+                    <i class="fas fa-cog"></i>
+                    <span>系統設定</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title" id="pageTitle">儀表板</h1>
+            </div>
+            <div class="top-bar-right">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-input" placeholder="搜尋..." id="globalSearch">
+                </div>
+                <div class="user-menu">
+                    <div class="user-avatar">A</div>
+                    <div class="user-info">
+                        <div class="user-name">管理員</div>
+                        <div class="user-role">系統管理員</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <!-- Dashboard Section -->
+            <div class="content-section active" id="dashboardSection">
+                <!-- Dashboard Cards -->
+                <div class="dashboard-cards">
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <div class="card-title">總營收</div>
+                            <div class="card-icon revenue">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                        </div>
+                        <div class="card-value">¥ 125,680</div>
+                        <div class="card-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+12.5%</span>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <div class="card-title">總訂單</div>
+                            <div class="card-icon orders">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                        </div>
+                        <div class="card-value">1,247</div>
+                        <div class="card-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+8.2%</span>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <div class="card-title">客戶數</div>
+                            <div class="card-icon customers">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                        <div class="card-value">892</div>
+                        <div class="card-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+15.3%</span>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <div class="card-title">淨利潤</div>
+                            <div class="card-icon profit">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                        </div>
+                        <div class="card-value">¥ 45,230</div>
+                        <div class="card-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+18.7%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-section">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">銷售趨勢</h3>
+                            <div class="chart-period">
+                                <button class="period-btn active">7天</button>
+                                <button class="period-btn">30天</button>
+                                <button class="period-btn">90天</button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">熱銷商品</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="productsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Orders -->
+                <div class="data-section">
+                    <div class="data-header">
+                        <h3 class="data-title">最近訂單</h3>
+                        <div class="data-actions">
+                            <a href="#" class="btn btn-primary" onclick="showSection('orders')">
+                                <i class="fas fa-eye"></i>
+                                查看全部
+                            </a>
+                        </div>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>訂單編號</th>
+                                <th>客戶</th>
+                                <th>金額</th>
+                                <th>狀態</th>
+                                <th>日期</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentOrdersTable">
+                            <!-- Recent orders will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Products Section -->
+            <div class="content-section" id="productsSection">
+                <div class="data-section">
+                    <div class="data-header">
+                        <h3 class="data-title">商品管理</h3>
+                        <div class="data-actions">
+                            <button class="btn btn-primary" onclick="openProductModal()">
+                                <i class="fas fa-plus"></i>
+                                新增商品
+                            </button>
+                            <button class="btn btn-secondary" onclick="exportProducts()">
+                                <i class="fas fa-download"></i>
+                                匯出資料
+                            </button>
+                        </div>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>商品圖片</th>
+                                <th>商品名稱</th>
+                                <th>品牌</th>
+                                <th>成本價</th>
+                                <th>售價</th>
+                                <th>利潤</th>
+                                <th>庫存</th>
+                                <th>狀態</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTable">
+                            <!-- Products will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Orders Section -->
+            <div class="content-section" id="ordersSection">
+                <div class="data-section">
+                    <div class="data-header">
+                        <h3 class="data-title">訂單管理</h3>
+                        <div class="data-actions">
+                            <button class="btn btn-secondary" onclick="exportOrders()">
+                                <i class="fas fa-download"></i>
+                                匯出訂單
+                            </button>
+                        </div>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>訂單編號</th>
+                                <th>客戶資訊</th>
+                                <th>商品</th>
+                                <th>金額</th>
+                                <th>利潤</th>
+                                <th>狀態</th>
+                                <th>日期</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTable">
+                            <!-- Orders will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Customers Section -->
+            <div class="content-section" id="customersSection">
+                <div class="data-section">
+                    <div class="data-header">
+                        <h3 class="data-title">客戶管理</h3>
+                        <div class="data-actions">
+                            <button class="btn btn-secondary" onclick="exportCustomers()">
+                                <i class="fas fa-download"></i>
+                                匯出客戶
+                            </button>
+                        </div>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>客戶ID</th>
+                                <th>姓名</th>
+                                <th>Email</th>
+                                <th>電話</th>
+                                <th>訂單數</th>
+                                <th>總消費</th>
+                                <th>註冊日期</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTable">
+                            <!-- Customers will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div class="content-section" id="analyticsSection">
+                <div class="charts-section">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">營收分析</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">客戶分析</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="customersChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-cards">
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <div class="card-title">平均訂單價值</div>
+                            <div class="card-icon revenue">
+                                <i class="fas fa-calculator"></i>
+                            </div>
+                        </div>
+                        <div class="card-value">¥ 100.8</div>
+                        <div class="card-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+5.2%</span>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <div class="card-title">轉換率</div>
+                            <div class="card-icon customers">
+                                <i class="fas fa-percentage"></i>
+                            </div>
+                        </div>
+                        <div class="card-value">3.2%</div>
+                        <div class="card-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+0.8%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="content-section" id="settingsSection">
+                <div class="form-section">
+                    <h3 class="form-title">系統設定</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">網站名稱</label>
+                            <input type="text" class="form-input" value="煙鬼 SMOKE GHOST">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">客服電話</label>
+                            <input type="text" class="form-input" value="+886 123 456 789">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">客服Email</label>
+                            <input type="email" class="form-input" value="service@smokeghost.com">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">免運門檻</label>
+                            <input type="number" class="form-input" value="100">
+                        </div>
+                    </div>
+                    <div class="data-actions">
+                        <button class="btn btn-primary">儲存設定</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">新增商品</h3>
+                <button class="modal-close" onclick="closeProductModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">商品名稱</label>
+                        <input type="text" class="form-input" id="productName">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">品牌</label>
+                        <select class="form-select" id="productBrand">
+                            <option value="SP2">SP2</option>
+                            <option value="悅刻">悅刻</option>
+                            <option value="通用">通用</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">成本價</label>
+                        <input type="number" class="form-input" id="productCost" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">售價</label>
+                        <input type="number" class="form-input" id="productPrice" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">庫存</label>
+                        <input type="number" class="form-input" id="productStock">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">商品描述</label>
+                        <textarea class="form-textarea" id="productDescription"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeProductModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveProduct()">儲存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Global Variables
+        let currentSection = 'dashboard';
+        let charts = {};
+
+        // Sample Data
+        const sampleData = {
+            products: [
+                {
+                    id: 1,
+                    name: 'SP2 奢華空彈殼 透明款 1.0-1.8ml',
+                    brand: 'SP2',
+                    costPrice: 5.5,
+                    sellPrice: 12.8,
+                    stock: 50,
+                    status: 'active',
+                    image: 'https://images.unsplash.com/photo-1590508144888-b54b8e2b1d46?w=100&h=100&fit=crop'
+                },
+                {
+                    id: 2,
+                    name: '悅刻五代奢華霧化芯套組 陶瓷芯',
+                    brand: '悅刻',
+                    costPrice: 5.5,
+                    sellPrice: 15.0,
+                    stock: 80,
+                    status: 'active',
+                    image: 'https://images.unsplash.com/photo-1526947425960-945c6e72858f?w=100&h=100&fit=crop'
+                }
+            ],
+            orders: [
+                {
+                    id: 'ORD001',
+                    customer: '張先生',
+                    email: 'zhang@example.com',
+                    items: 3,
+                    amount: 45.6,
+                    profit: 18.2,
+                    status: 'pending',
+                    date: '2024-01-15'
+                },
+                {
+                    id: 'ORD002',
+                    customer: '李小姐',
+                    email: 'li@example.com',
+                    items: 2,
+                    amount: 28.0,
+                    profit: 11.5,
+                    status: 'processing',
+                    date: '2024-01-14'
+                }
+            ],
+            customers: [
+                {
+                    id: 'CUST001',
+                    name: '張先生',
+                    email: 'zhang@example.com',
+                    phone: '0912345678',
+                    orders: 5,
+                    totalSpent: 156.8,
+                    joinDate: '2023-12-01'
+                },
+                {
+                    id: 'CUST002',
+                    name: '李小姐',
+                    email: 'li@example.com',
+                    phone: '0987654321',
+                    orders: 3,
+                    totalSpent: 89.2,
+                    joinDate: '2023-12-15'
+                }
+            ]
+        };
+
+        // Initialize
+        function init() {
+            loadDashboardData();
+            initializeCharts();
+            setupEventListeners();
+        }
+
+        // Load dashboard data
+        function loadDashboardData() {
+            loadRecentOrders();
+            loadProducts();
+            loadOrders();
+            loadCustomers();
+        }
+
+        // Load recent orders
+        function loadRecentOrders() {
+            const table = document.getElementById('recentOrdersTable');
+            table.innerHTML = sampleData.orders.map(order => `
+                <tr>
+                    <td>${order.id}</td>
+                    <td>${order.customer}</td>
+                    <td>¥ ${order.amount}</td>
+                    <td><span class="status-badge ${order.status}">${getStatusText(order.status)}</span></td>
+                    <td>${order.date}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="viewOrder('${order.id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Load products
+        function loadProducts() {
+            const table = document.getElementById('productsTable');
+            table.innerHTML = sampleData.products.map(product => {
+                const profit = product.sellPrice - product.costPrice;
+                return `
+                    <tr>
+                        <td><img src="${product.image}" alt="${product.name}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 6px;"></td>
+                        <td>${product.name}</td>
+                        <td>${product.brand}</td>
+                        <td>¥ ${product.costPrice}</td>
+                        <td>¥ ${product.sellPrice}</td>
+                        <td style="color: var(--success-green); font-weight: 600;">¥ ${profit.toFixed(1)}</td>
+                        <td>${product.stock}</td>
+                        <td><span class="status-badge ${product.status}">${product.status === 'active' ? '上架' : '下架'}</span></td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="editProduct(${product.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger" onclick="deleteProduct(${product.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Load orders
+        function loadOrders() {
+            const table = document.getElementById('ordersTable');
+            table.innerHTML = sampleData.orders.map(order => `
+                <tr>
+                    <td>${order.id}</td>
+                    <td>
+                        <div>${order.customer}</div>
+                        <div style="font-size: 12px; color: var(--text-gray);">${order.email}</div>
+                    </td>
+                    <td>${order.items} 項商品</td>
+                    <td>¥ ${order.amount}</td>
+                    <td style="color: var(--success-green); font-weight: 600;">¥ ${order.profit}</td>
+                    <td><span class="status-badge ${order.status}">${getStatusText(order.status)}</span></td>
+                    <td>${order.date}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="viewOrder('${order.id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-primary" onclick="updateOrderStatus('${order.id}')">
+                            <i class="fas fa-check"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Load customers
+        function loadCustomers() {
+            const table = document.getElementById('customersTable');
+            table.innerHTML = sampleData.customers.map(customer => `
+                <tr>
+                    <td>${customer.id}</td>
+                    <td>${customer.name}</td>
+                    <td>${customer.email}</td>
+                    <td>${customer.phone}</td>
+                    <td>${customer.orders}</td>
+                    <td>¥ ${customer.totalSpent}</td>
+                    <td>${customer.joinDate}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="viewCustomer('${customer.id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Sales Chart
+            const salesCtx = document.getElementById('salesChart').getContext('2d');
+            charts.sales = new Chart(salesCtx, {
+                type: 'line',
+                data: {
+                    labels: ['1/9', '1/10', '1/11', '1/12', '1/13', '1/14', '1/15'],
+                    datasets: [{
+                        label: '銷售額',
+                        data: [12000, 15000, 18000, 14000, 16000, 19000, 22000],
+                        borderColor: '#d4af37',
+                        backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '¥' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Products Chart
+            const productsCtx = document.getElementById('productsChart').getContext('2d');
+            charts.products = new Chart(productsCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['SP2', '悅刻', '通用款'],
+                    datasets: [{
+                        data: [45, 35, 20],
+                        backgroundColor: ['#d4af37', '#667eea', '#f093fb']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Revenue Chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            charts.revenue = new Chart(revenueCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['1月', '2月', '3月', '4月', '5月', '6月'],
+                    datasets: [{
+                        label: '營收',
+                        data: [45000, 52000, 48000, 61000, 58000, 67000],
+                        backgroundColor: '#d4af37'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '¥' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Customers Chart
+            const customersCtx = document.getElementById('customersChart').getContext('2d');
+            charts.customers = new Chart(customersCtx, {
+                type: 'line',
+                data: {
+                    labels: ['1月', '2月', '3月', '4月', '5月', '6月'],
+                    datasets: [{
+                        label: '新客戶',
+                        data: [120, 150, 130, 180, 160, 200],
+                        borderColor: '#4facfe',
+                        backgroundColor: 'rgba(79, 172, 254, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // Show section
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(s => {
+                s.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(section + 'Section').classList.add('active');
+
+            // Update navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update page title
+            const titles = {
+                dashboard: '儀表板',
+                products: '商品管理',
+                orders: '訂單管理',
+                customers: '客戶管理',
+                analytics: '數據分析',
+                settings: '系統設定'
+            };
+            document.getElementById('pageTitle').textContent = titles[section];
+
+            currentSection = section;
+        }
+
+        // Toggle sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            sidebar.classList.toggle('active');
+            mainContent.classList.toggle('expanded');
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Global search
+            document.getElementById('globalSearch').addEventListener('input', function(e) {
+                const query = e.target.value.toLowerCase();
+                // Implement global search functionality
+                console.log('Searching for:', query);
+            });
+
+            // Period buttons
+            document.querySelectorAll('.period-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    // Update chart data based on selected period
+                });
+            });
+        }
+
+        // Utility functions
+        function getStatusText(status) {
+            const statusMap = {
+                pending: '待處理',
+                processing: '處理中',
+                completed: '已完成',
+                cancelled: '已取消',
+                active: '上架',
+                inactive: '下架'
+            };
+            return statusMap[status] || status;
+        }
+
+        // Modal functions
+        function openProductModal() {
+            document.getElementById('productModal').classList.add('active');
+        }
+
+        function closeProductModal() {
+            document.getElementById('productModal').classList.remove('active');
+        }
+
+        function saveProduct() {
+            // Implement save product functionality
+            alert('商品已儲存');
+            closeProductModal();
+        }
+
+        // Action functions
+        function editProduct(id) {
+            alert('編輯商品功能開發中...');
+        }
+
+        function deleteProduct(id) {
+            if (confirm('確定要刪除此商品嗎？')) {
+                alert('商品已刪除');
+            }
+        }
+
+        function viewOrder(id) {
+            alert('查看訂單詳情功能開發中...');
+        }
+
+        function updateOrderStatus(id) {
+            alert('更新訂單狀態功能開發中...');
+        }
+
+        function viewCustomer(id) {
+            alert('查看客戶詳情功能開發中...');
+        }
+
+        function exportProducts() {
+            alert('匯出商品資料功能開發中...');
+        }
+
+        function exportOrders() {
+            alert('匯出訂單資料功能開發中...');
+        }
+
+        function exportCustomers() {
+            alert('匯出客戶資料功能開發中...');
+        }
+
+        // Initialize when page loads
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
